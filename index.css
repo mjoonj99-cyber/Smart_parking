@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+VOICE: an AI research project page — calm, exact, technical; numbers lead.
+IDEA: a lab notebook that runs: every claim sits next to the thing that produced it.
+PICTURE: the campus road graph and the live phone simulator.
+COLOUR and TYPE: deep navy ground, one blue accent, traffic-light status only where it means status; Inter + IBM Plex Sans Arabic.
+LAYOUT: wide sections on a 1200px grid, sticky navbar, three-panel lab on the demo page.
+*/
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
+body { @apply bg-ink-950 text-slate-200 antialiased; overflow-x: clip; font-family: Inter, "IBM Plex Sans Arabic", system-ui, sans-serif; }
+[dir="rtl"] body { font-family: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif; }
+::selection { background: rgba(59, 130, 246, .35); }
+@layer components {
+.card { @apply rounded-2xl border border-white/[0.07] bg-ink-850/70; }
+.card-hi { @apply rounded-2xl border border-brand-500/30 bg-gradient-to-b from-brand-500/[0.08] to-transparent; }
+.eyebrow { @apply text-sm font-semibold text-brand-400; }
+.h-section { @apply text-3xl md:text-4xl font-bold tracking-tight text-white; text-wrap: balance; }
+.lead { @apply text-slate-400 text-base md:text-lg leading-relaxed; }
+.btn-primary { @apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-brand-500 text-white font-semibold hover:bg-brand-600 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-white/10 bg-white/[0.03] text-slate-100 font-semibold hover:bg-white/[0.07] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400; }
+.btn-sm { @apply h-9 px-3 rounded-lg text-sm; }
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.num { font-variant-numeric: tabular-nums; }
+}
+input[type="range"] { accent-color: #3b82f6; }
+.recharts-tooltip-wrapper { outline: none; }
+.recharts-default-tooltip { background: #0b1628 !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+.grid > * { min-width: 0; }
