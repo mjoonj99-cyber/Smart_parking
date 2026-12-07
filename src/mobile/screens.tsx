@@ -87,11 +87,13 @@ export function Login({ phone, setPhone, onLogin, onGuest, lang, setLang }: {
       </div>
       <form className="login-form" onSubmit={(e) => { e.preventDefault(); if (ok) onLogin(); }}>
         <label htmlFor="phone">{t("phone")}</label>
-        <div className="phone-in" dir="ltr">
-          <span className="cc">🇸🇦 +966</span>
+        <label className={`phone-in${ok ? " ok" : ""}`} dir="ltr" htmlFor="phone">
+          <span className="cc"><span className="flag">🇸🇦</span>+966</span>
           <input id="phone" inputMode="tel" autoComplete="tel" placeholder="5X XXX XXXX" value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/[^\d ]/g, "").slice(0, 12))} />
-        </div>
+          <Phone size={18} className="ph-ic" />
+        </label>
+        <span className="phone-hint">{t("phoneHint")}</span>
         <button className="btn primary full lg" disabled={!ok} type="submit">{t("login")}</button>
         <button className="btn ghost full lg" type="button" onClick={onGuest}>{t("guest")}</button>
       </form>

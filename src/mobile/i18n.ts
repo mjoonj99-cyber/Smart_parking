@@ -11,6 +11,7 @@ const D = {
   welcome: { ar: "أهلًا بك 👋", en: "Welcome 👋" },
   welcomeSub: { ar: "سجّل دخولك برقم جوالك لتصلك توصيات المواقف وتفتح لك البوابة تلقائيًا.", en: "Sign in with your mobile number to get parking suggestions and automatic gate entry." },
   phone: { ar: "رقم الجوال", en: "Mobile number" },
+  phoneHint: { ar: "اكتب رقمك هنا وبنرسل لك رمز تحقق", en: "Type your number here and we'll text you a code" },
   login: { ar: "تسجيل الدخول", en: "Sign in" },
   guest: { ar: "المتابعة كزائر", en: "Continue as guest" },
   otpTitle: { ar: "أدخل رمز التحقق", en: "Enter the code" },

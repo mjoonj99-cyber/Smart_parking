@@ -361,3 +361,19 @@
 .spm.dark .map {background: #272825;}
 .spm.dark .map > svg, .spm.dark .inmap > svg {filter: invert(.88) hue-rotate(180deg) saturate(.85) brightness(.95);}
 .spm.dark .sheet-wrap {background: rgba(0,0,0,.55);}
+
+/* ---------- login: clear phone field ---------- */
+.spm .phone-in {display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 14px 0 6px; border-radius: 16px; border: 2px solid #c9d1dd; background: #f8f9fb; cursor: text; transition: border-color .15s, box-shadow .15s, background .15s;}
+.spm .phone-in:focus-within {border-color: var(--blue); background: #fff; box-shadow: 0 0 0 4px rgba(31,111,235,.15);}
+.spm .phone-in.ok {border-color: var(--green);}
+.spm .phone-in .cc {display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px; border-radius: 11px; background: #eceff4; font: 700 16px Inter, sans-serif; color: var(--ink); flex: none;}
+.spm .phone-in .flag {font-size: 18px;}
+.spm .phone-in input {flex: 1; height: 100%; border: 0; outline: none; background: none; font: 600 18px Inter, sans-serif; letter-spacing: .5px; color: var(--ink);}
+.spm .phone-in input::placeholder {color: #9aa3b2; font-weight: 500;}
+.spm .phone-in .ph-ic {color: var(--ink-3); flex: none;}
+.spm .phone-in:focus-within .ph-ic {color: var(--blue);}
+.spm .phone-in.ok .ph-ic {color: var(--green);}
+.spm .phone-hint {font-size: 12.5px; color: var(--ink-3); margin-top: -4px;}
+.spm.dark .phone-in {background: var(--card-2); border-color: #3a4454;}
+.spm.dark .phone-in:focus-within {background: var(--bg); border-color: var(--blue);}
+.spm.dark .phone-in .cc {background: #2c3644;}
