@@ -35,6 +35,7 @@ interface Nav {
   instr: (Instruction & { s: number })[];
 }
 
+const SHOW_TRAFFIC = false;
 const LOOPS = [
   { nodes: ["J3", "J4", "J2", "J1", "J3", "J4", "J2"], from: 1, to: 5, cars: 3, v: 30 },
   { nodes: ["J2", "J4", "J3", "J1", "J2", "J4", "J3"], from: 1, to: 5, cars: 2, v: 27 },
@@ -220,7 +221,8 @@ export default function MobileApp({ initialLang = "en", standalone = false }: { 
     return o;
   }, [infos, reveal.pred]);
 
-  const npc = LOOPS.flatMap((l, li) =>
+  // Background traffic is switched off so the map shows only the user's car.
+  const npc = !SHOW_TRAFFIC ? [] : LOOPS.flatMap((l, li) =>
     Array.from({ length: l.cars }, (_, i) => {
       const span = l.s1 - l.s0;
       const s = l.s0 + ((timeRef.current * l.v + (i * span) / l.cars + li * 37) % span);
