@@ -82,7 +82,7 @@ export const SCENARIO_SETUP: Record<ScenarioId, { hour: Hour; loggedIn: boolean;
   lowconf: { hour: 13, loggedIn: true, gate: "lowconf", fill: false },
 };
 
-export default function MobileApp({ initialLang = "en" }: { initialLang?: Lang }) {
+export default function MobileApp({ initialLang = "en", standalone = false }: { initialLang?: Lang; standalone?: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [screen, setScreenS] = useState<Screen>("splash");
   const [phone, setPhone] = useState("");
@@ -502,7 +502,7 @@ export default function MobileApp({ initialLang = "en" }: { initialLang?: Lang }
 
   return (
     <LangCtx.Provider value={lang}>
-      <div className="spm" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
+      <div className={`spm${standalone ? " standalone" : ""}`} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
         <div className="statusbar" dir="ltr">
           <b>{clockText(nowMin, "en").replace(/ (AM|PM)/, "")}</b>
           <span className="island" />

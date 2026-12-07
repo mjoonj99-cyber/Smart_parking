@@ -10,6 +10,7 @@ const Dataset = lazy(() => import("./site/pages/Dataset"));
 const Results = lazy(() => import("./site/pages/Results"));
 const LiveDemo = lazy(() => import("./site/pages/LiveDemo"));
 const About = lazy(() => import("./site/pages/About"));
+const StandaloneApp = lazy(() => import("./site/pages/StandaloneApp"));
 
 function Animated() {
   const loc = useLocation();
@@ -32,13 +33,26 @@ function Animated() {
   );
 }
 
+function Shell() {
+  const loc = useLocation();
+  // #/app = the phone app alone, full screen (QR code and home-screen icon)
+  if (loc.pathname === "/app") {
+    return <Suspense fallback={null}><StandaloneApp /></Suspense>;
+  }
+  return (
+    <>
+      <Navbar />
+      <PageShell><Animated /></PageShell>
+      <Footer />
+    </>
+  );
+}
+
 export default function App() {
   return (
     <SiteLangProvider>
       <HashRouter>
-        <Navbar />
-        <PageShell><Animated /></PageShell>
-        <Footer />
+        <Shell />
       </HashRouter>
     </SiteLangProvider>
   );

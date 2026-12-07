@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Play, Pause, RotateCcw, Maximize2, Minimize2, Sunrise, Sun, Ban, Ticket, ShieldAlert, Trees, Route, SlidersHorizontal,
-  ScanText, Activity, ChevronDown, Zap, Cpu, CheckCircle2, Loader2, AlertTriangle, Circle,
+  ScanText, Activity, ChevronDown, Zap, Cpu, CheckCircle2, Loader2, AlertTriangle, Circle, Smartphone,
 } from "lucide-react";
 import MobileApp from "../../mobile/MobileApp";
 import { sim, useSim, commands, savePrefs, loadPrefs, type ScenarioId, type Status, type LogKind } from "../../simulation/store";
@@ -251,6 +251,7 @@ function Controls() {
           </div>
           <button className="btn-ghost btn-sm" onClick={() => commands.send({ type: "reset" })}><RotateCcw size={15} />{L("Reset Demo", "إعادة العرض")}</button>
           <button className="btn-ghost btn-sm" onClick={goFull}><Maximize2 size={15} />{L("Full Screen", "ملء الشاشة")}</button>
+          <a className="btn-ghost btn-sm" href="#/app" title={L("The phone app alone, full screen. Add it to your home screen on a phone.", "التطبيق وحده بملء الشاشة. أضفه للشاشة الرئيسية من الجوال.")}><Smartphone size={15} />{L("App only", "التطبيق فقط")}</a>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs px-1">
