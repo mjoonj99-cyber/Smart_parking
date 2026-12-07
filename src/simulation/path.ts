@@ -56,17 +56,37 @@ export function buildRoadTrack(nodeIds: string[], startAt?: Pt): Track {
     const outDir = norm(sub(next, cur));
 
     if (NODES[id]?.roundabout) {
-      // drive anticlockwise (as seen from above) around the island
+      // Drive anticlockwise (as seen from above) around the island.
+      // Entry and exit are smooth curves that join the ring tangentially, so the
+      // route never cuts into the circle and hooks back (the old sharp corners did).
+      const R = RB_RADIUS;
       const aIn = Math.atan2(-inDir.y, -inDir.x);
       const aOut = Math.atan2(outDir.y, outDir.x);
       let delta = aIn - aOut;
       while (delta <= 0.05) delta += Math.PI * 2;
-      const steps = Math.max(6, Math.round(delta * 10));
-      for (let k = 0; k <= steps; k++) {
-        const a = aIn - (delta * k) / steps;
-        out.push({ x: cur.x + RB_RADIUS * Math.cos(a), y: cur.y + RB_RADIUS * Math.sin(a) });
-        if (k === Math.floor(steps / 2)) nodeIdx.push(out.length - 1);
+      const phi = Math.min(0.55, delta / 2.4); // how far round the ring the entry/exit curves reach
+      const onRing = (a: number) => ({ x: cur.x + R * Math.cos(a), y: cur.y + R * Math.sin(a) });
+      const along = (a: number) => ({ x: Math.sin(a), y: -Math.cos(a) }); // travel direction as the angle decreases
+      const aE = aIn - phi;
+      const aX = aOut + phi;
+      const E = onRing(aE);
+      const X = onRing(aX);
+      const dIn = Math.min(R + 26, len(sub(cur, prev)) - 4);
+      const dOut = Math.min(R + 26, len(sub(next, cur)) - 4);
+      const S = { x: cur.x - inDir.x * dIn, y: cur.y - inDir.y * dIn };
+      const T = { x: cur.x + outDir.x * dOut, y: cur.y + outDir.y * dOut };
+      const k = 0.5 * (dIn - R) + 4;
+      const kO = 0.5 * (dOut - R) + 4;
+      const tE = along(aE);
+      const tX = along(aX);
+      pushCubic(out, S, { x: S.x + inDir.x * k, y: S.y + inDir.y * k }, { x: E.x - tE.x * 12, y: E.y - tE.y * 12 }, E, 14);
+      const arc = delta - 2 * phi;
+      const steps = Math.max(3, Math.round(arc * 10));
+      for (let j = 1; j <= steps; j++) {
+        out.push(onRing(aE - (arc * j) / steps));
+        if (j === Math.ceil(steps / 2)) nodeIdx.push(out.length - 1);
       }
+      pushCubic(out, X, { x: X.x + tX.x * 12, y: X.y + tX.y * 12 }, { x: T.x - outDir.x * kO, y: T.y - outDir.y * kO }, T, 14, true);
       continue;
     }
 
@@ -91,6 +111,16 @@ export function buildRoadTrack(nodeIds: string[], startAt?: Pt): Track {
     }
   }
   return makeTrack(offsetRight(densify(out, 6), LANE), mapIdx(out, nodeIdx));
+}
+
+/** Cubic curve p0 → p3 with handles c1, c2. `skipFirst` avoids repeating a point already pushed. */
+function pushCubic(out: Pt[], p0: Pt, c1: Pt, c2: Pt, p3: Pt, steps: number, skipFirst = false) {
+  for (let k = skipFirst ? 1 : 0; k <= steps; k++) {
+    const t = k / steps;
+    const u = 1 - t;
+    const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    out.push({ x: a * p0.x + b * c1.x + c * c2.x + d * p3.x, y: a * p0.y + b * c1.y + c * c2.y + d * p3.y });
+  }
 }
 
 // densify keeps indices predictable: remember which original points map where
