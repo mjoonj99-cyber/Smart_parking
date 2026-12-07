@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Map as MapIcon, ParkingSquare, UserRound, Navigation, Star, Clock, Ruler, Car as CarIcon, Building2, Trees,
   ChevronLeft, ChevronRight, Phone, Ticket, History, Languages, LogOut, Pencil, X, BadgeCheck, Search,
+  Moon, Check, CircleCheckBig, Crown,
 } from "lucide-react";
 import { LOTS, LOT_BY_ID, capacityOf, type LotId } from "../data/campus";
 import { etaMinutes } from "../data/scenario";
@@ -11,7 +12,17 @@ import { statusOf } from "../algorithms/engine";
 import { PlatePic } from "./components/PlatePic";
 
 export interface CarInfo { make: string; model: string; color: string; plate: string }
-export interface UserInfo { loggedIn: boolean; name: string; phone: string; car: CarInfo; subscribed: boolean }
+export type PlanId = "m1" | "m6" | "y1";
+export interface UserInfo { loggedIn: boolean; name: string; phone: string; car: CarInfo; subscribed: boolean; plan?: PlanId }
+
+/** Subscription plans (prototype prices in SAR; 6 months and yearly are discounted against 150 x months). */
+export const PLANS: { id: PlanId; name: "planM1" | "planM6" | "planY1"; ends: "endsM1" | "endsM6" | "endsY1"; months: number; price: number; badge?: "popular" | "bestValue" }[] = [
+  { id: "m1", name: "planM1", ends: "endsM1", months: 1, price: 150 },
+  { id: "m6", name: "planM6", ends: "endsM6", months: 6, price: 750, badge: "popular" },
+  { id: "y1", name: "planY1", ends: "endsY1", months: 12, price: 1320, badge: "bestValue" },
+];
+const MONTHLY = 150;
+const money = (n: number) => n.toLocaleString("en-US");
 export interface HistoryItem { lot: LotId; day: number; start: number; dur: number; spot?: string }
 export interface TicketInfo { no: string; lot: LotId; time: string }
 
@@ -293,13 +304,16 @@ export function LotSheet({ x, best, subscribed, arriveClock, onClose, onStart }:
 
 /* ---------------- account ---------------- */
 
-export function AccountScreen({ user, setCar, ticket, history, lang, setLang, onLogout, parkedAt }: {
+export function AccountScreen({ user, setCar, ticket, history, lang, setLang, onLogout, parkedAt, dark, setDark, onSubscribe }: {
   user: UserInfo; setCar: (c: CarInfo) => void; ticket: TicketInfo | null; history: HistoryItem[];
   lang: Lang; setLang: (l: Lang) => void; onLogout: () => void;
   parkedAt: { lot: LotId; spot: string } | null;
+  dark: boolean; setDark: (v: boolean) => void; onSubscribe: (p: PlanId) => void;
 }) {
   const t = useT();
   const [editing, setEditing] = useState(false);
+  const [plans, setPlans] = useState(false);
+  const curPlan = PLANS.find((p) => p.id === (user.plan ?? "m1"))!;
   const c = user.car;
   const [d, l] = c.plate.split(" ");
   return (
@@ -327,11 +341,16 @@ export function AccountScreen({ user, setCar, ticket, history, lang, setLang, on
 
       <section className="acard">
         <h3><BadgeCheck size={18} />{t("subscription")}</h3>
-        {user.subscribed ? (
-          <div className="sub ok"><b>{t("subActive")}</b><span>{t("subUntil")}</span></div>
-        ) : (
-          <div className="sub none"><b>{t("subNone")}</b></div>
-        )}
+        <button className={`sub ${user.subscribed ? "ok" : "none"} subbtn`} onClick={() => setPlans(true)}>
+          <span className="subtxt">
+            {user.subscribed ? (
+              <><b>{t(curPlan.name)} · {lang === "ar" ? "فعّال" : "active"}</b><span>{t(curPlan.ends)}</span></>
+            ) : (
+              <><b>{t("subNone")}</b><span className="sublink">{t("subView")}</span></>
+            )}
+          </span>
+          <span className="subgo">{user.subscribed ? t("subManage") : ""}{lang === "ar" ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}</span>
+        </button>
       </section>
 
       <section className="acard">
@@ -359,11 +378,72 @@ export function AccountScreen({ user, setCar, ticket, history, lang, setLang, on
         <div className="setrow"><Languages size={18} /><span>{t("language")}</span>
           <div className="seg"><button className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>العربية</button><button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>English</button></div>
         </div>
+        <label className="setrow"><Moon size={18} /><span>{t("darkMode")}</span>
+          <input type="checkbox" className="switch" checked={dark} onChange={(e) => setDark(e.target.checked)} aria-label={t("darkMode")} />
+        </label>
         <button className="setrow danger" onClick={onLogout}><LogOut size={18} /><span>{t("logout")}</span></button>
       </section>
       <div className="muted center" style={{ padding: "4px 0 20px" }}>{t("prototype")}</div>
 
       {editing && <CarEditor car={c} onClose={() => setEditing(false)} onSave={(v) => { setCar(v); setEditing(false); }} />}
+      {plans && <PlansSheet user={user} onClose={() => setPlans(false)} onSubscribe={onSubscribe} onLogin={onLogout} />}
+    </div>
+  );
+}
+
+function PlansSheet({ user, onClose, onSubscribe, onLogin }: { user: UserInfo; onClose: () => void; onSubscribe: (p: PlanId) => void; onLogin: () => void }) {
+  const t = useT();
+  const current = user.subscribed ? user.plan ?? "m1" : null;
+  const [sel, setSel] = useState<PlanId>(current === "m6" || current === "y1" ? current : "m6");
+  const [done, setDone] = useState<PlanId | null>(null);
+  const p = PLANS.find((x) => x.id === sel)!;
+  if (done) {
+    const d = PLANS.find((x) => x.id === done)!;
+    return (
+      <div className="sheet-wrap center" onClick={onClose}>
+        <div className="alertbox" onClick={(e) => e.stopPropagation()}>
+          <div className="subok-ic"><CircleCheckBig size={34} /></div>
+          <h3>{t("subDone")}</h3>
+          <p>{t(d.name)} · {money(d.price)} {t("sar")}<br />{t(d.ends)}</p>
+          <button className="btn primary full lg" onClick={onClose}>{t("done")}</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="sheet-wrap" onClick={onClose}>
+      <div className="bsheet plansheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t("subPlans")}>
+        <div className="grab" />
+        <div className="row between"><h2>{t("subPlans")}</h2><button type="button" className="iconbtn" onClick={onClose} aria-label="close"><X size={18} /></button></div>
+        <div className="perks">
+          <span className="muted">{t("subPick")}</span>
+          {(["perkGate", "perkRec", "perkAll"] as const).map((k) => <div key={k}><Check size={15} />{t(k)}</div>)}
+        </div>
+        <div className="plans" role="radiogroup">
+          {PLANS.map((x) => {
+            const save = Math.round((1 - x.price / (MONTHLY * x.months)) * 100);
+            return (
+              <button key={x.id} role="radio" aria-checked={sel === x.id} className={`plan${sel === x.id ? " on" : ""}`} onClick={() => setSel(x.id)}>
+                <span className="pradio" />
+                <span className="pmain">
+                  <b>{t(x.name)}{x.badge && <em className={x.badge}>{x.badge === "bestValue" && <Crown size={11} />}{t(x.badge)}</em>}</b>
+                  <small>{x.months > 1 ? <>{money(Math.round(x.price / x.months))} {t("sar")} {t("perMonth")} · <i>{t("savePct")} {save}%</i></> : <>{t("perMonth")}</>}</small>
+                  {current === x.id && <small className="pcur">{t("currentPlan")}</small>}
+                </span>
+                <span className="pprice"><b>{money(x.price)}</b><small>{t("sar")}</small></span>
+              </button>
+            );
+          })}
+        </div>
+        {user.loggedIn ? (
+          <button className="btn primary full lg" disabled={current === sel} onClick={() => { onSubscribe(sel); setDone(sel); }}>
+            {current === sel ? t("currentPlan") : <>{t("subscribeFor")} {money(p.price)} {t("sar")}</>}
+          </button>
+        ) : (
+          <button className="btn primary full lg" onClick={onLogin}>{t("loginToSub")}</button>
+        )}
+        <div className="muted center">{t("demoPay")}</div>
+      </div>
     </div>
   );
 }

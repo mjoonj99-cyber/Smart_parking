@@ -20,7 +20,7 @@ import { InteriorView } from "./components/InteriorView";
 import { LangCtx, instructionText, lotName, tr, clockText, type Lang } from "./i18n";
 import {
   Splash, Login, Otp, TabBar, LotsScreen, LotSheet, AccountScreen, SearchBar, STATUS, lotInfos,
-  type Tab, type UserInfo, type CarInfo, type HistoryItem, type TicketInfo,
+  type Tab, type UserInfo, type CarInfo, type HistoryItem, type TicketInfo, type PlanId,
 } from "./screens";
 import "./mobile.css";
 
@@ -56,6 +56,7 @@ const TURN_ICON: Record<string, JSX.Element> = {
 const defaultUser = (lang: Lang, loggedIn: boolean, phone = ""): UserInfo => ({
   loggedIn,
   subscribed: loggedIn,
+  plan: loggedIn ? "m1" : undefined,
   name: lang === "ar" ? "محمد أحمد" : "Mohammed Ahmed",
   phone,
   car: loggedIn
@@ -84,6 +85,17 @@ export const SCENARIO_SETUP: Record<ScenarioId, { hour: Hour; loggedIn: boolean;
 
 export default function MobileApp({ initialLang = "en", standalone = false }: { initialLang?: Lang; standalone?: boolean }) {
   const [lang, setLang] = useState<Lang>(initialLang);
+  const [dark, setDarkS] = useState<boolean>(() => { try { return localStorage.getItem("spm-dark") === "1"; } catch { return false; } });
+  const setDark = (v: boolean) => {
+    setDarkS(v);
+    try { localStorage.setItem("spm-dark", v ? "1" : "0"); } catch { /* ignore */ }
+    sim.log("app", `Dark mode ${v ? "on" : "off"}`, v ? "تم تفعيل الوضع الداكن" : "تم إيقاف الوضع الداكن");
+  };
+  useEffect(() => {
+    if (!standalone) return;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0e131b" : "#ffffff");
+    document.body.style.background = dark ? "#0e131b" : "#f3f5f8";
+  }, [dark, standalone]);
   const [screen, setScreenS] = useState<Screen>("splash");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -502,7 +514,7 @@ export default function MobileApp({ initialLang = "en", standalone = false }: { 
 
   return (
     <LangCtx.Provider value={lang}>
-      <div className={`spm${standalone ? " standalone" : ""}`} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
+      <div className={`spm${standalone ? " standalone" : ""}${dark ? " dark" : ""}`} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
         <div className="statusbar" dir="ltr">
           <b>{clockText(nowMin, "en").replace(/ (AM|PM)/, "")}</b>
           <span className="island" />
@@ -567,7 +579,12 @@ export default function MobileApp({ initialLang = "en", standalone = false }: { 
                 )}
                 {mode === "browse" && tab === "account" && (
                   <AccountScreen user={user} setCar={(c: CarInfo) => setUser((u) => ({ ...u, car: c }))} ticket={ticket} history={history}
-                    lang={lang} setLang={setLang} parkedAt={parkedAt}
+                    lang={lang} setLang={setLang} parkedAt={parkedAt} dark={dark} setDark={setDark}
+                    onSubscribe={(p: PlanId) => {
+                      setUser((u) => ({ ...u, subscribed: true, plan: p }));
+                      const n = { m1: ["monthly", "الشهري"], m6: ["6-month", "6 شهور"], y1: ["yearly", "السنوي"] }[p];
+                      sim.log("app", `User subscribed to the ${n[0]} plan (demo payment)`, `اشترك المستخدم في باقة ${n[1]} (دفع تجريبي)`);
+                    }}
                     onLogout={() => { sim.log("app", "User signed out", "سجّل المستخدم خروجه"); resetAll("login"); }} />
                 )}
               </div>

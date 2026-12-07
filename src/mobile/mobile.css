@@ -296,3 +296,68 @@
 .spm.standalone .statusbar { display: none; }
 .spm.standalone .parked { bottom: calc(14px + var(--sab)); }
 .spm.standalone .reccard { bottom: 12px; }
+
+/* ---------- subscription ---------- */
+.spm .subbtn {display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%; text-align: start;}
+.spm .subtxt {flex: 1; display: flex; flex-direction: column;}
+.spm .subgo {display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: var(--ink-2); white-space: nowrap;}
+.spm .sublink {color: var(--blue) !important; font-weight: 700;}
+.spm .perks {display: flex; flex-direction: column; gap: 6px; background: var(--card-2, #f5f6f9); border-radius: 16px; padding: 12px 14px;}
+.spm .perks div {display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600;}
+.spm .perks svg {color: var(--green); flex: none;}
+.spm .plans {display: flex; flex-direction: column; gap: 10px;}
+.spm .plan {display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); text-align: start; transition: border-color .15s, box-shadow .15s;}
+.spm .plan.on {border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31,111,235,.15);}
+.spm .pradio {width: 22px; height: 22px; border-radius: 99px; border: 2px solid #c3c9d2; flex: none; display: grid; place-items: center;}
+.spm .plan.on .pradio {border-color: var(--blue);}
+.spm .plan.on .pradio::after {content: ""; width: 11px; height: 11px; border-radius: 99px; background: var(--blue);}
+.spm .pmain {flex: 1; display: flex; flex-direction: column; gap: 2px;}
+.spm .pmain b {font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;}
+.spm .pmain em {font-style: normal; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; display: inline-flex; gap: 3px; align-items: center;}
+.spm .pmain em.popular {background: var(--blue-soft); color: var(--blue);}
+.spm .pmain em.bestValue {background: var(--orange-soft); color: var(--orange);}
+.spm .pmain small {font-size: 12.5px; color: var(--ink-3);}
+.spm .pmain small i {font-style: normal; color: var(--green); font-weight: 700;}
+.spm .pmain .pcur {color: var(--green); font-weight: 700;}
+.spm .pprice {display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1;}
+.spm .pprice b {font: 800 22px Inter, sans-serif;}
+.spm .pprice small {font-size: 12px; color: var(--ink-3);}
+.spm .subok-ic {width: 64px; height: 64px; border-radius: 99px; background: var(--green-soft); color: var(--green); display: grid; place-items: center;}
+
+/* ---------- dark mode (phone app only) ---------- */
+.spm.dark {
+  --navy: #2a5bc4; --navy-2: #234ea9; --blue: #5b9cff; --blue-soft: #19294a;
+  --green: #3ccf7f; --green-soft: #143222; --orange: #f5a03a; --orange-soft: #3a2a12; --red: #ff6b6b; --red-soft: #3b1c1f;
+  --ink: #e9edf4; --ink-2: #b7c0ce; --ink-3: #8b95a6; --line: #2a3342; --bg: #0e131b; --card: #171e29; --card-2: #212a37;
+  --shadow: 0 10px 30px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+.spm.dark .login, .spm.dark .search-in, .spm.dark .search-res, .spm.dark .mapctl button, .spm.dark .pin .bubble,
+.spm.dark .reccard, .spm.dark .navbottom, .spm.dark .bsheet, .spm.dark .alertbox, .spm.dark .tabbar,
+.spm.dark .filters button, .spm.dark .lcard, .spm.dark .profile, .spm.dark .acard, .spm.dark .gs-card,
+.spm.dark .inhead, .spm.dark .parked, .spm.dark .pcard {background: var(--card);}
+.spm.dark .pin .stem {background: var(--card);}
+.spm.dark .pin .tag, .spm.dark .rec-dot {box-shadow: 0 0 0 2px var(--card);}
+.spm.dark .rec-dot {box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--blue);}
+.spm.dark .btn.ghost, .spm.dark .iconbtn, .spm.dark .langbtn, .spm.dark .otp input, .spm.dark .otp-hint,
+.spm.dark .recmsg.alt, .spm.dark .bigstats div, .spm.dark .sub.none, .spm.dark .lcard-nums div, .spm.dark .seg,
+.spm.dark .form input, .spm.dark .gs-read span, .spm.dark .gs-msg, .spm.dark .why2, .spm.dark .io1, .spm.dark .state,
+.spm.dark .steps-list li span, .spm.dark .prog, .spm.dark .occbar .bar, .spm.dark .gs-conf .bar {background: var(--card-2);}
+.spm.dark .iconbtn.sm {background: none;}
+.spm.dark .search-res button:hover {background: var(--card-2);}
+.spm.dark .otp input:focus, .spm.dark .form input:focus {background: var(--bg); border-color: var(--blue);}
+.spm.dark .seg button.on {background: #34404f; color: var(--ink);}
+.spm.dark .switch {background: #3a4454;}
+.spm.dark .switch:checked {background: var(--green);}
+.spm.dark .grab {background: #3a4454;}
+.spm.dark .pradio {border-color: #4a5566;}
+.spm.dark .ticketbox {border-color: #3a4454;}
+.spm.dark .recmsg, .spm.dark .parkedrow {color: #b9d0ff;}
+.spm.dark .tabbar button.on, .spm.dark .parkedspot b, .spm.dark .otp-ic, .spm.dark .gs-msg.visitor, .spm.dark .steps-list li.cur {color: #9cc0ff;}
+.spm.dark .filters button.on {background: var(--navy); border-color: var(--navy); color: #fff;}
+.spm.dark .note {background: #33290f; color: #f0d48a; border-color: #4a3c14;}
+.spm.dark .inside {background: var(--bg);}
+.spm.dark .toast {background: #e9edf4; color: #0e131b;}
+.spm.dark .map {background: #272825;}
+.spm.dark .map > svg, .spm.dark .inmap > svg {filter: invert(.88) hue-rotate(180deg) saturate(.85) brightness(.95);}
+.spm.dark .sheet-wrap {background: rgba(0,0,0,.55);}
